@@ -1,3 +1,4 @@
+import 'package:vsla_ledger/core/ledger/ledger_rule_broken.dart';
 import 'package:vsla_ledger/core/ledger/loan_status.dart';
 import 'package:vsla_ledger/core/models/balance.dart';
 import 'package:vsla_ledger/core/models/entry_type.dart';
@@ -11,7 +12,14 @@ import 'package:vsla_ledger/core/models/ledger_entry.dart';
 /// [loanStatuses]) are always counted the same way here as in the forms.
 ///
 /// An entry counts unless it is a correction, or a correction cancels it.
-Balance computeBalance(List<LedgerEntry> entries, {DateTime? today}) {
+///
+/// [shareLimit] is the most shares one member may buy at one meeting. Null
+/// means the group has no limit.
+Balance computeBalance(
+  List<LedgerEntry> entries, {
+  DateTime? today,
+  int? shareLimit = maxSharesPerMeeting,
+}) {
   final counting = entriesThatCount(entries);
 
   int total(EntryType type) => counting
@@ -40,5 +48,24 @@ Balance computeBalance(List<LedgerEntry> entries, {DateTime? today}) {
               !loanIds.contains(entry.loanId),
         )
         .fold(0, (sum, entry) => sum + entry.amountUgx),
+    overpaidUgx: loans.fold(0, (sum, s) => sum + s.overpaidUgx),
+    sharesOverLimit: shareLimit == null
+        ? 0
+        : _sharesOverLimit(counting, shareLimit),
   );
+}
+
+/// How many shares, over all members and meetings, go beyond [limit]. Each
+/// member is counted separately for each meeting day.
+int _sharesOverLimit(List<LedgerEntry> counting, int limit) {
+  final boughtPerMeeting = <(String, DateTime), int>{};
+  for (final entry in counting) {
+    if (entry.type != EntryType.contribution || entry.shares == null) continue;
+    final key = (entry.memberId, entry.meetingDay);
+    boughtPerMeeting[key] = (boughtPerMeeting[key] ?? 0) + entry.shares!;
+  }
+  return [
+    for (final bought in boughtPerMeeting.values)
+      if (bought > limit) bought - limit,
+  ].fold(0, (sum, extra) => sum + extra);
 }

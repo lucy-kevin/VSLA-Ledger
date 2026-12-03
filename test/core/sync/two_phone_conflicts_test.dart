@@ -12,7 +12,8 @@ import 'package:vsla_ledger/remote/fake_remote.dart';
 import '../../helpers/test_database.dart';
 
 /// Two treasurers, offline, record conflicting things; then both sync.
-/// These tests describe what happens today. Each one prints the result.
+/// Each case checks what the phones show after they sync. Conflicts are
+/// flagged for the treasurer; nothing paid is deleted or hidden.
 void main() {
   late FakeLedgerRemote server;
   late AppDatabase a;
@@ -104,7 +105,10 @@ void main() {
         'phone A owes ${onA.loansOutstandingUgx}, '
         'phone B owes ${onB.loansOutstandingUgx}.',
       );
+      // Both phones agree, and the extra 20,000 is flagged for the treasurer.
       expect(onA.loansOutstandingUgx, onB.loansOutstandingUgx);
+      expect(onA.overpaidUgx, 20000);
+      expect(onB.overpaidUgx, 20000);
     },
   );
 
@@ -200,5 +204,7 @@ void main() {
       'SHARES x2: ${onA.sharesCount} shares at one meeting (limit 5).',
     );
     expect(onA.sharesCount, 10);
+    // Five shares over the limit of 5, flagged for the treasurer.
+    expect(onA.sharesOverLimit, 5);
   });
 }

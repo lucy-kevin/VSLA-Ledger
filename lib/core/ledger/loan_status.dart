@@ -9,6 +9,7 @@ class LoanStatus {
     required this.principalOwedUgx,
     required this.chargesOwedUgx,
     required this.repaymentCount,
+    this.overpaidUgx = 0,
   });
 
   final LedgerEntry loan;
@@ -21,6 +22,10 @@ class LoanStatus {
 
   /// How many repayments count against this loan (cancelled ones do not).
   final int repaymentCount;
+
+  /// Money paid on this loan beyond what was owed at the time. It is not
+  /// part of [owedUgx]. The treasurer decides what happens to it.
+  final int overpaidUgx;
 
   /// Everything the member still has to pay on this loan.
   int get owedUgx => principalOwedUgx + chargesOwedUgx;
@@ -99,6 +104,7 @@ LoanStatus _statusOf(
 
   var principal = loan.amountUgx;
   var charges = 0;
+  var overpaid = 0;
   var next = 0; // index of the next repayment not yet applied
 
   void applyRepaymentsUpTo(DateTime day) {
@@ -107,7 +113,10 @@ LoanStatus _statusOf(
       final towardsCharges = money < charges ? money : charges;
       charges -= towardsCharges;
       money -= towardsCharges;
-      principal -= money < principal ? money : principal;
+      final toPrincipal = money < principal ? money : principal;
+      principal -= toPrincipal;
+      // Whatever is left after the loan and its charges is more than was owed.
+      overpaid += money - toPrincipal;
       next++;
     }
   }
@@ -127,6 +136,7 @@ LoanStatus _statusOf(
     principalOwedUgx: principal,
     chargesOwedUgx: charges,
     repaymentCount: repayments.length,
+    overpaidUgx: overpaid,
   );
 }
 

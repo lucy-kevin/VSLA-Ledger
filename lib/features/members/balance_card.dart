@@ -79,25 +79,12 @@ class BalanceCard extends StatelessWidget {
               // repayment is recorded against it. Hiding that would hide a
               // real problem, so say it needs a look.
               if (balance.repaymentsWithoutLoanUgx > 0)
-                Container(
-                  margin: const EdgeInsets.only(top: 16),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: scheme.errorContainer,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.warning_amber, color: scheme.onErrorContainer),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          l10n.loansNeedChecking,
-                          style: TextStyle(color: scheme.onErrorContainer),
-                        ),
-                      ),
-                    ],
-                  ),
+                _NeedsALook(l10n.loansNeedChecking),
+              if (balance.overpaidUgx > 0)
+                _NeedsALook(l10n.overpaidNeedsDecision(balance.overpaidUgx)),
+              if (balance.sharesOverLimit > 0)
+                _NeedsALook(
+                  l10n.sharesOverLimitNeedsLook(balance.sharesOverLimit),
                 ),
             ],
           ),
@@ -139,6 +126,39 @@ class _Figure extends StatelessWidget {
         ),
         if (note != null) Text(note!, style: text.bodySmall),
       ],
+    );
+  }
+}
+
+/// A warning box for a conflict the treasurer must settle. Money is never
+/// hidden: the figure stays where it is and this line explains it.
+class _NeedsALook extends StatelessWidget {
+  const _NeedsALook(this.message);
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      margin: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: scheme.errorContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.warning_amber, color: scheme.onErrorContainer),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              message,
+              style: TextStyle(color: scheme.onErrorContainer),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

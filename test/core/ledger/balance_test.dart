@@ -92,4 +92,88 @@ void main() {
     expect(balance.loansOutstandingUgx, 0);
     expect(balance.repaymentsWithoutLoanUgx, 2000);
   });
+
+  group('share limit', () {
+    LedgerEntry shares(String id, int count, {DateTime? meeting}) =>
+        LedgerEntry(
+          id: id,
+          groupId: 'group-1',
+          memberId: 'sarah',
+          type: EntryType.contribution,
+          amountUgx: count * 2000,
+          createdAt: DateTime.utc(2026, 8, 1, 12),
+          deviceId: 'phone-a',
+          meetingDate: meeting ?? DateTime.utc(2026, 8),
+          shares: count,
+        );
+
+    test('no limit means nothing is flagged', () {
+      final balance = computeBalance(
+        [shares('a', 12)],
+        today: today,
+        shareLimit: null,
+      );
+
+      expect(balance.sharesOverLimit, 0);
+    });
+
+    test('only the shares above the limit are counted', () {
+      final balance = computeBalance(
+        [shares('a', 3), shares('b', 4)],
+        today: today,
+      );
+
+      expect(balance.sharesOverLimit, 2);
+    });
+
+    test('a limit of 10 allows 10 at one meeting', () {
+      final balance = computeBalance(
+        [shares('a', 5), shares('b', 5)],
+        today: today,
+        shareLimit: 10,
+      );
+
+      expect(balance.sharesOverLimit, 0);
+    });
+
+    test('the limit is per meeting, not per month', () {
+      final balance = computeBalance(
+        [
+          shares('a', 5),
+          shares('b', 5, meeting: DateTime.utc(2026, 8, 8)),
+        ],
+        today: today,
+      );
+
+      expect(balance.sharesOverLimit, 0);
+    });
+  });
+
+  group('overpayment', () {
+    test('paying more than is owed is counted, not lost', () {
+      final balance = computeBalance(
+        [
+          entry('loan', EntryType.loan, 100000),
+          entry('r1', EntryType.repayment, 60000, loanId: 'loan'),
+          entry('r2', EntryType.repayment, 60000, loanId: 'loan'),
+        ],
+        today: today,
+      );
+
+      expect(balance.loansOutstandingUgx, 0);
+      expect(balance.overpaidUgx, 20000);
+    });
+
+    test('paying exactly what is owed is not an overpayment', () {
+      final balance = computeBalance(
+        [
+          entry('loan', EntryType.loan, 100000),
+          entry('r1', EntryType.repayment, 100000, loanId: 'loan'),
+        ],
+        today: today,
+      );
+
+      expect(balance.overpaidUgx, 0);
+    });
+  });
 }

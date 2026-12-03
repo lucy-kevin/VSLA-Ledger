@@ -154,7 +154,7 @@
   "@compareDelay": { "placeholders": { "seconds": { "type": "String" } } },
 
   "ruleAmountMustBePositive": "The amount must be more than zero.",
-  "ruleAmountTooLarge": "That amount is too large. Check for an extra zero.",
+  "amountNotWhole": "Enter the amount in whole shillings, numbers only.",
   "ruleEntryNotFound": "That record could not be found.",
   "ruleNotALoanOfThisMember": "That loan does not belong to this member.",
   "ruleLoanIsCancelled": "That loan was cancelled.",

@@ -225,9 +225,6 @@ class LedgerRepository {
     if (amountUgx <= 0) {
       throw const LedgerRuleBroken(LedgerRule.amountMustBePositive);
     }
-    if (amountUgx > maxAmountUgx) {
-      throw const LedgerRuleBroken(LedgerRule.amountTooLarge);
-    }
   }
 
   /// A meeting is not in the future, and not before the group existed.

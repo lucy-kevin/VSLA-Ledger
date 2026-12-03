@@ -6,9 +6,6 @@ enum LedgerRule {
   /// Amounts must be at least 1 shilling.
   amountMustBePositive,
 
-  /// Amounts above [maxAmountUgx] are almost certainly a typing mistake.
-  amountTooLarge,
-
   /// The entry to correct, or the loan to repay, does not exist.
   entryNotFound,
 
@@ -53,11 +50,6 @@ enum LedgerRule {
 /// The most shares one member can buy at one meeting. This is the usual VSLA
 /// limit; it stops a slip such as 50 instead of 5.
 const maxSharesPerMeeting = 5;
-
-/// The largest single amount the app accepts, in Uganda shillings.
-///
-/// Provisional: still to be confirmed by Kevin and Julian (see context.md).
-const maxAmountUgx = 50000000;
 
 /// Thrown when a write would break one of the [LedgerRule]s. Nothing is
 /// saved when this is thrown.

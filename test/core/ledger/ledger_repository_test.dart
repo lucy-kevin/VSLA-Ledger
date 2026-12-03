@@ -121,17 +121,11 @@ void main() {
       await expectLater(lend(-5000), breaks(LedgerRule.amountMustBePositive));
     });
 
-    test(
-      'the largest allowed amount is accepted, one more is refused',
-      () async {
-        await contribute(maxAmountUgx);
+    test('there is no maximum: a large amount is accepted', () async {
+      final entry = await contribute(500000000);
 
-        await expectLater(
-          contribute(maxAmountUgx + 1),
-          breaks(LedgerRule.amountTooLarge),
-        );
-      },
-    );
+      expect(entry.amountUgx, 500000000);
+    });
   });
 
   group('repayments', () {

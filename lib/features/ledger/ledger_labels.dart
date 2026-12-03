@@ -17,7 +17,6 @@ String entryTypeLabel(AppLocalizations l10n, EntryType type) => switch (type) {
 String ledgerRuleMessage(AppLocalizations l10n, LedgerRule rule) =>
     switch (rule) {
       LedgerRule.amountMustBePositive => l10n.ruleAmountMustBePositive,
-      LedgerRule.amountTooLarge => l10n.ruleAmountTooLarge,
       LedgerRule.entryNotFound => l10n.ruleEntryNotFound,
       LedgerRule.notALoanOfThisMember => l10n.ruleNotALoanOfThisMember,
       LedgerRule.loanIsCancelled => l10n.ruleLoanIsCancelled,

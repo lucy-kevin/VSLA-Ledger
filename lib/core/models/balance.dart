@@ -32,5 +32,17 @@ class Balance with _$Balance {
     /// Repayments whose loan has been cancelled (see `computeBalance`). Above
     /// zero means the history needs a look.
     @Default(0) int repaymentsWithoutLoanUgx,
+
+    /// Paid on loans beyond what was owed. The treasurer decides what to do.
+    @Default(0) int overpaidUgx,
+
+    /// Shares bought at one meeting above the group's limit, added up.
+    @Default(0) int sharesOverLimit,
+
+    /// Overpayments the member keeps as credit (the treasurer chose this).
+    @Default(0) int creditUgx,
+
+    /// Overpayments given back to the member (recorded only, not paid here).
+    @Default(0) int refundedUgx,
   }) = _Balance;
 }

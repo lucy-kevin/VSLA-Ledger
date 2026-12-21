@@ -198,7 +198,7 @@ class _EntryFormState extends ConsumerState<_EntryForm> {
   String? _validateAmount(String? text) {
     final l10n = AppLocalizations.of(context);
     if (text == null || text.isEmpty) return l10n.amountRequired;
-    if (int.tryParse(text) == null) return l10n.ruleAmountTooLarge;
+    if (int.tryParse(text) == null) return l10n.amountNotWhole;
     return null;
   }
 
@@ -273,6 +273,7 @@ class _EntryFormState extends ConsumerState<_EntryForm> {
             ShareChooser(
               selected: _shares,
               sharePriceUgx: group!.sharePriceUgx!,
+              limit: group.maxSharesPerMeeting,
               onSelected: (count) => setState(() => _shares = count),
             )
           else

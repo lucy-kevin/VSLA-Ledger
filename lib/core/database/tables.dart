@@ -20,6 +20,9 @@ class Groups extends Table {
       integer().withDefault(const Constant(0))();
   IntColumn get sharePriceUgx => integer().nullable()();
 
+  /// Null means no limit on shares per meeting.
+  IntColumn get maxSharesPerMeeting => integer().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -64,6 +67,9 @@ class LedgerEntries extends Table {
   DateTimeColumn get meetingDate => dateTime().nullable()();
   IntColumn get shares => integer().nullable()();
   IntColumn get monthlyChargePercent => integer().nullable()();
+
+  /// For an overpaymentSettled entry: refund, keepAsCredit or carryToSavings.
+  TextColumn get outcome => textEnum<SettlementOutcome>().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

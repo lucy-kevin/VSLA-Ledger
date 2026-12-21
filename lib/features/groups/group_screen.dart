@@ -9,6 +9,7 @@ import 'package:vsla_ledger/core/models/group.dart';
 import 'package:vsla_ledger/core/models/ledger_entry.dart';
 import 'package:vsla_ledger/core/models/member.dart';
 import 'package:vsla_ledger/core/providers.dart';
+import 'package:vsla_ledger/features/groups/needs_decision.dart';
 import 'package:vsla_ledger/features/groups/sync_panel.dart';
 import 'package:vsla_ledger/features/members/balance_card.dart';
 import 'package:vsla_ledger/l10n/app_localizations.dart';
@@ -26,7 +27,17 @@ class GroupScreen extends ConsumerWidget {
     return AsyncValueView(
       value: ref.watch(groupProvider(groupId)),
       builder: (group) => Scaffold(
-        appBar: AppBar(title: Text(group?.name ?? '')),
+        appBar: AppBar(
+          title: Text(group?.name ?? ''),
+          actions: [
+            if (group != null)
+              IconButton(
+                icon: const Icon(Icons.tune),
+                tooltip: l10n.settingsTitle,
+                onPressed: () => context.push('/groups/$groupId/settings'),
+              ),
+          ],
+        ),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () => context.push('/groups/$groupId/members/new'),
           icon: const Icon(Icons.person_add),
@@ -58,6 +69,19 @@ class _GroupBody extends ConsumerWidget {
             savingsLabel: l10n.groupSavingsLabel,
             loansLabel: l10n.groupLoansLabel,
             balance: balance,
+          ),
+        ),
+        AsyncValueView(
+          value: ref.watch(membersProvider(group.id)),
+          builder: (members) => Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: NeedsDecisionCard(
+              group: group,
+              members: members,
+              entries:
+                  ref.watch(groupEntriesProvider(group.id)).valueOrNull ??
+                  const [],
+            ),
           ),
         ),
         Padding(

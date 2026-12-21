@@ -26,6 +26,11 @@ class Group with _$Group {
     /// What one share costs, in whole shillings. Null means the group saves
     /// free amounts instead of buying shares.
     int? sharePriceUgx,
+
+    /// The most shares one member may buy at one meeting. Null means the
+    /// group has no limit. No @Default here on purpose: a default would turn
+    /// an explicit "no limit" (null) back into 5 when read from a server.
+    int? maxSharesPerMeeting,
   }) = _Group;
 
   factory Group.fromJson(Map<String, dynamic> json) => _$GroupFromJson(json);

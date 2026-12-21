@@ -131,6 +131,10 @@ EntryStyle entryStyleOf(BuildContext context, EntryType type) {
       icon: Icons.gavel,
       color: dark ? const Color(0xFFE57373) : const Color(0xFFC62828),
     ),
+    EntryType.overpaymentSettled => EntryStyle(
+      icon: Icons.balance,
+      color: dark ? const Color(0xFF4DB6AC) : const Color(0xFF00695C),
+    ),
     EntryType.correction => EntryStyle(
       icon: Icons.undo,
       color: Theme.of(context).colorScheme.onSurfaceVariant,

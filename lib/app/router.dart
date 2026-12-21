@@ -4,6 +4,7 @@ import 'package:vsla_ledger/core/models/entry_type.dart';
 import 'package:vsla_ledger/features/demo/compare_screen.dart';
 import 'package:vsla_ledger/features/groups/create_group_screen.dart';
 import 'package:vsla_ledger/features/groups/group_screen.dart';
+import 'package:vsla_ledger/features/groups/group_settings_screen.dart';
 import 'package:vsla_ledger/features/groups/groups_screen.dart';
 import 'package:vsla_ledger/features/groups/join_group_screen.dart';
 import 'package:vsla_ledger/features/ledger/record_entry_screen.dart';
@@ -17,6 +18,7 @@ import 'package:vsla_ledger/features/members/member_screen.dart';
 ///   /groups/new                              create a group
 ///   /groups/join                             join a group by its code
 ///   /groups/:groupId                         one group and its members
+///   /groups/:groupId/settings                the rules the group was made with
 ///   /groups/:groupId/meeting                 run a meeting
 ///   /groups/:groupId/members/new             add a member
 ///   /groups/:groupId/members/:memberId       one member's balance and history
@@ -43,6 +45,12 @@ GoRouter createRouter({required bool withDemoScreens}) => GoRouter(
           builder: (context, state) =>
               GroupScreen(groupId: state.pathParameters['groupId']!),
           routes: [
+            GoRoute(
+              path: 'settings',
+              builder: (context, state) => GroupSettingsScreen(
+                groupId: state.pathParameters['groupId']!,
+              ),
+            ),
             GoRoute(
               path: 'meeting',
               builder: (context, state) =>

@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:vsla_ledger/core/database/app_database.dart';
 import 'package:vsla_ledger/core/database/tables.dart';
 import 'package:vsla_ledger/core/ledger/balance_calculator.dart';
+import 'package:vsla_ledger/core/ledger/ledger_rule_broken.dart';
 import 'package:vsla_ledger/core/models/balance.dart';
 import 'package:vsla_ledger/core/models/entry_line.dart';
 import 'package:vsla_ledger/core/models/entry_type.dart';
@@ -13,7 +14,7 @@ part 'ledger_dao.g.dart';
 ///
 /// There is deliberately no update or delete method here. Mistakes are fixed
 /// by appending a correction entry that cancels the wrong one.
-@DriftAccessor(tables: [LedgerEntries, Outbox])
+@DriftAccessor(tables: [LedgerEntries, Outbox, Groups])
 class LedgerDao extends DatabaseAccessor<AppDatabase> with _$LedgerDaoMixin {
   LedgerDao(super.attachedDatabase);
 
@@ -100,10 +101,38 @@ class LedgerDao extends DatabaseAccessor<AppDatabase> with _$LedgerDaoMixin {
 
   /// The member's totals. Worked out in Dart from the entries (see
   /// [computeBalance]), so the screens and the forms share one set of rules.
-  Stream<Balance> watchMemberBalance(String memberId) => (select(
-    ledgerEntries,
-  )..where((e) => e.memberId.equals(memberId))).watch().map(computeBalance);
+  /// The member's totals. Worked out in Dart from the entries (see
+  /// [computeBalance]), with the group's own share limit.
+  Stream<Balance> watchMemberBalance(String memberId) =>
+      (select(
+        ledgerEntries,
+      )..where((e) => e.memberId.equals(memberId))).watch().asyncMap((
+        entries,
+      ) async {
+        final groupId = entries.isEmpty ? null : entries.first.groupId;
+        return computeBalance(
+          entries,
+          shareLimit: await _shareLimitOf(groupId),
+        );
+      });
 
   Stream<Balance> watchGroupBalance(String groupId) =>
-      watchEntriesForGroup(groupId).map(computeBalance);
+      watchEntriesForGroup(groupId).asyncMap(
+        (entries) async => computeBalance(
+          entries,
+          shareLimit: await _shareLimitOf(groupId),
+        ),
+      );
+
+  /// The group's share limit, or the default when the group is not on this
+  /// phone yet. Null means the group has no limit.
+  Future<int?> _shareLimitOf(String? groupId) async {
+    if (groupId == null) return defaultMaxSharesPerMeeting;
+    final group = await (select(
+      groups,
+    )..where((g) => g.id.equals(groupId))).getSingleOrNull();
+    return group == null
+        ? defaultMaxSharesPerMeeting
+        : group.maxSharesPerMeeting;
+  }
 }

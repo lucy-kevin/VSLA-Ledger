@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vsla_ledger/app/save_guard.dart';
+import 'package:vsla_ledger/core/ledger/ledger_rule_broken.dart';
 import 'package:vsla_ledger/core/providers.dart';
 import 'package:vsla_ledger/l10n/app_localizations.dart';
 
@@ -23,6 +24,9 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
   final _name = TextEditingController();
   final _charge = TextEditingController(text: '$_usualMonthlyChargePercent');
   final _sharePrice = TextEditingController();
+  // 'none', '5', '10' or 'other'. The number box is used for 'other'.
+  String _limitChoice = defaultMaxSharesPerMeeting.toString();
+  final _otherLimit = TextEditingController();
   bool _saving = false;
 
   @override
@@ -30,8 +34,16 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
     _name.dispose();
     _charge.dispose();
     _sharePrice.dispose();
+    _otherLimit.dispose();
     super.dispose();
   }
+
+  /// The share limit the form chose. Null means no limit.
+  int? get _chosenLimit => switch (_limitChoice) {
+    'none' => null,
+    'other' => int.tryParse(_otherLimit.text),
+    _ => int.parse(_limitChoice),
+  };
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
@@ -44,6 +56,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
         _name.text,
         monthlyChargePercent: int.parse(_charge.text),
         sharePriceUgx: int.tryParse(_sharePrice.text),
+        maxSharesPerMeeting: _chosenLimit,
       );
       groupId = group.id;
     });
@@ -111,8 +124,49 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
                     ? l10n.sharePriceInvalid
                     : null;
               },
+              onChanged: (_) => setState(() {}),
               onFieldSubmitted: (_) => _save(),
             ),
+            if (_sharePrice.text.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              DropdownButtonFormField<String>(
+                initialValue: _limitChoice,
+                decoration: InputDecoration(labelText: l10n.shareLimitLabel),
+                items: [
+                  DropdownMenuItem(
+                    value: 'none',
+                    child: Text(l10n.settingsNoLimit),
+                  ),
+                  for (final count in ['5', '10'])
+                    DropdownMenuItem(value: count, child: Text(count)),
+                  DropdownMenuItem(
+                    value: 'other',
+                    child: Text(l10n.shareLimitOther),
+                  ),
+                ],
+                onChanged: (choice) =>
+                    setState(() => _limitChoice = choice ?? _limitChoice),
+              ),
+              if (_limitChoice == 'other') ...[
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _otherLimit,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                  ],
+                  decoration: InputDecoration(
+                    labelText: l10n.shareLimitOtherLabel,
+                  ),
+                  validator: (value) {
+                    final limit = int.tryParse(value ?? '');
+                    return (limit == null || limit < 1)
+                        ? l10n.shareLimitOtherInvalid
+                        : null;
+                  },
+                ),
+              ],
+            ],
             const SizedBox(height: 24),
             FilledButton(
               onPressed: _saving ? null : _save,

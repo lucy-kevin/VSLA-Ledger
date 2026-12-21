@@ -237,4 +237,32 @@ Future<void> main() async {
     },
     skip: skip,
   );
+
+  test(
+    'a group with no share limit, and one with 10, come back the same',
+    () async {
+      final none = await GroupRepository(db: phoneA.db).createGroup(
+        'No limit group',
+        sharePriceUgx: 2000,
+        maxSharesPerMeeting: null,
+      );
+      final ten = await GroupRepository(db: phoneA.db).createGroup(
+        'Ten group',
+        sharePriceUgx: 2000,
+        maxSharesPerMeeting: 10,
+      );
+      expect(await phoneA.sync.run(), SyncResult.ok);
+
+      final remote = PocketBaseRemote.connect(serverUrl);
+      expect(
+        (await remote.findGroupByJoinCode(none.joinCode))!.maxSharesPerMeeting,
+        isNull,
+      );
+      expect(
+        (await remote.findGroupByJoinCode(ten.joinCode))!.maxSharesPerMeeting,
+        10,
+      );
+    },
+    skip: skip,
+  );
 }

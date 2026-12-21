@@ -328,6 +328,7 @@ class _QuickEntrySheetState extends ConsumerState<_QuickEntrySheet> {
               ShareChooser(
                 selected: _shares,
                 sharePriceUgx: widget.group.sharePriceUgx!,
+                limit: widget.group.maxSharesPerMeeting,
                 onSelected: (count) => setState(() => _shares = count),
               )
             else

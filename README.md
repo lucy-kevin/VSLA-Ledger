@@ -57,8 +57,12 @@ makes every server request wait 3 seconds, to show a slow network.
 ## What it does
 
 - Groups, members, and a **meeting screen** to record a whole meeting quickly.
-- Savings (any amount, or in **shares** if the group sets a share price), **social fund** and
-  **fines**, each for the day of the meeting, which can be an earlier day.
+- Savings (any amount, or in **shares** if the group sets a share price; each group sets its own
+  share limit, or none), **social fund** and **fines**, each for the day of the meeting, which can be
+  an earlier day.
+- A **needs a decision** list for the treasurer: money paid over a loan, and shares above the
+  limit. The treasurer settles an overpayment by **refund**, **credit** or **move to savings**. The
+  app records the decision; it never pays anyone.
 - Loans with a **monthly service charge** and repayments (charges are paid first).
 - Mistakes are cancelled, never edited. Everything works with no signal and syncs later.
 
@@ -67,7 +71,8 @@ makes every server request wait 3 seconds, to show a slow network.
 - No login: anyone who can reach the server and has a group's join code can read and write
   that group. **Demo servers only. Use made-up data.**
 - The phone's database is not encrypted yet.
-- Group settings (charge, share price) cannot be changed after the group is made.
+- Group rules (charge, share price, share limit) are set when the group is made and cannot be
+  changed later. They appear on the group's rules screen.
 - No share-out at the end of a cycle, no reports, no member editing, only English.
 - The loan charge rules are a first version and have not been checked by a real treasurer.
 - Android only. Phone-to-phone sharing is not built.

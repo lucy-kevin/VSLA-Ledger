@@ -34,7 +34,7 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -51,6 +51,15 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(ledgerEntries, ledgerEntries.meetingDate);
         await m.addColumn(ledgerEntries, ledgerEntries.shares);
         await m.addColumn(ledgerEntries, ledgerEntries.monthlyChargePercent);
+      }
+      // Check the target too: a phone upgraded only to version 2 must not
+      // get the version 3 changes yet.
+      if (from < 3 && to >= 3) {
+        // Share limits per group, and the outcome of an overpayment. Groups
+        // that existed before had the limit of 5, so they keep it.
+        await m.addColumn(groups, groups.maxSharesPerMeeting);
+        await customStatement('UPDATE groups SET max_shares_per_meeting = 5');
+        await m.addColumn(ledgerEntries, ledgerEntries.outcome);
       }
     },
   );

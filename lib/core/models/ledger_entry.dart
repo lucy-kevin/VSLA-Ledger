@@ -54,6 +54,9 @@ class LedgerEntry with _$LedgerEntry {
     /// For a loan: the group's service charge (percent per month) when the
     /// loan was given. Null or 0 means no charge.
     int? monthlyChargePercent,
+
+    /// For an overpaymentSettled entry: what the treasurer decided.
+    SettlementOutcome? outcome,
   }) = _LedgerEntry;
 
   const LedgerEntry._();

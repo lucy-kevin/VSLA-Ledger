@@ -9,6 +9,7 @@ class LoanStatus {
     required this.principalOwedUgx,
     required this.chargesOwedUgx,
     required this.repaymentCount,
+    this.overpaidUgx = 0,
   });
 
   final LedgerEntry loan;
@@ -21,6 +22,10 @@ class LoanStatus {
 
   /// How many repayments count against this loan (cancelled ones do not).
   final int repaymentCount;
+
+  /// Money paid on this loan beyond what was owed at the time. It is not
+  /// part of [owedUgx]. The treasurer decides what happens to it.
+  final int overpaidUgx;
 
   /// Everything the member still has to pay on this loan.
   int get owedUgx => principalOwedUgx + chargesOwedUgx;
@@ -60,15 +65,35 @@ List<LoanStatus> loanStatuses(List<LedgerEntry> entries, {DateTime? today}) {
 
   return [
     for (final loan in counting.where((e) => e.type == EntryType.loan))
-      _statusOf(
-        loan,
+      _settledBy(
+        _statusOf(
+          loan,
+          counting
+              .where(
+                (e) => e.type == EntryType.repayment && e.loanId == loan.id,
+              )
+              .toList(),
+          day,
+        ),
+        // Money the treasurer has already decided about is no longer waiting.
         counting
-            .where((e) => e.type == EntryType.repayment && e.loanId == loan.id)
-            .toList(),
-        day,
+            .where(
+              (e) =>
+                  e.type == EntryType.overpaymentSettled && e.loanId == loan.id,
+            )
+            .fold(0, (sum, e) => sum + e.amountUgx),
       ),
   ];
 }
+
+/// The same status, with the settled part of an overpayment taken off.
+LoanStatus _settledBy(LoanStatus status, int settledUgx) => LoanStatus(
+  loan: status.loan,
+  principalOwedUgx: status.principalOwedUgx,
+  chargesOwedUgx: status.chargesOwedUgx,
+  repaymentCount: status.repaymentCount,
+  overpaidUgx: (status.overpaidUgx - settledUgx).clamp(0, status.overpaidUgx),
+);
 
 /// Entries that are neither corrections nor cancelled by one. These are the
 /// ones that count towards any total.
@@ -99,6 +124,7 @@ LoanStatus _statusOf(
 
   var principal = loan.amountUgx;
   var charges = 0;
+  var overpaid = 0;
   var next = 0; // index of the next repayment not yet applied
 
   void applyRepaymentsUpTo(DateTime day) {
@@ -107,7 +133,10 @@ LoanStatus _statusOf(
       final towardsCharges = money < charges ? money : charges;
       charges -= towardsCharges;
       money -= towardsCharges;
-      principal -= money < principal ? money : principal;
+      final toPrincipal = money < principal ? money : principal;
+      principal -= toPrincipal;
+      // Whatever is left after the loan and its charges is more than was owed.
+      overpaid += money - toPrincipal;
       next++;
     }
   }
@@ -127,6 +156,7 @@ LoanStatus _statusOf(
     principalOwedUgx: principal,
     chargesOwedUgx: charges,
     repaymentCount: repayments.length,
+    overpaidUgx: overpaid,
   );
 }
 

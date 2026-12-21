@@ -33,6 +33,7 @@ void main() {
           updatedAt: DateTime.utc(2026, 8, 1, 9),
           monthlyChargePercent: chargePercent,
           sharePriceUgx: sharePrice,
+          maxSharesPerMeeting: 5,
         ),
       );
 

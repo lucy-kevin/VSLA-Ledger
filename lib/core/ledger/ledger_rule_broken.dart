@@ -6,9 +6,6 @@ enum LedgerRule {
   /// Amounts must be at least 1 shilling.
   amountMustBePositive,
 
-  /// Amounts above [maxAmountUgx] are almost certainly a typing mistake.
-  amountTooLarge,
-
   /// The entry to correct, or the loan to repay, does not exist.
   entryNotFound,
 
@@ -46,18 +43,19 @@ enum LedgerRule {
   /// The group has no share price, so savings are an amount, not shares.
   groupHasNoShares,
 
-  /// A member buys 1 to [maxSharesPerMeeting] shares at one meeting.
+  /// More shares than the group allows at one meeting.
   tooManyShares,
+
+  /// Nothing has been overpaid on this loan, so there is nothing to settle.
+  nothingOverpaid,
+
+  /// The amount is more than what is still overpaid on this loan.
+  settleMoreThanOverpaid,
 }
 
-/// The most shares one member can buy at one meeting. This is the usual VSLA
-/// limit; it stops a slip such as 50 instead of 5.
-const maxSharesPerMeeting = 5;
-
-/// The largest single amount the app accepts, in Uganda shillings.
-///
-/// Provisional: still to be confirmed by Kevin and Julian (see context.md).
-const maxAmountUgx = 50000000;
+/// The share limit that new groups start with. Each group can choose its own
+/// (or no limit) when it is made.
+const defaultMaxSharesPerMeeting = 5;
 
 /// Thrown when a write would break one of the [LedgerRule]s. Nothing is
 /// saved when this is thrown.

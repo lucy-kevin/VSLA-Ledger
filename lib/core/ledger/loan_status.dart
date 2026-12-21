@@ -65,15 +65,35 @@ List<LoanStatus> loanStatuses(List<LedgerEntry> entries, {DateTime? today}) {
 
   return [
     for (final loan in counting.where((e) => e.type == EntryType.loan))
-      _statusOf(
-        loan,
+      _settledBy(
+        _statusOf(
+          loan,
+          counting
+              .where(
+                (e) => e.type == EntryType.repayment && e.loanId == loan.id,
+              )
+              .toList(),
+          day,
+        ),
+        // Money the treasurer has already decided about is no longer waiting.
         counting
-            .where((e) => e.type == EntryType.repayment && e.loanId == loan.id)
-            .toList(),
-        day,
+            .where(
+              (e) =>
+                  e.type == EntryType.overpaymentSettled && e.loanId == loan.id,
+            )
+            .fold(0, (sum, e) => sum + e.amountUgx),
       ),
   ];
 }
+
+/// The same status, with the settled part of an overpayment taken off.
+LoanStatus _settledBy(LoanStatus status, int settledUgx) => LoanStatus(
+  loan: status.loan,
+  principalOwedUgx: status.principalOwedUgx,
+  chargesOwedUgx: status.chargesOwedUgx,
+  repaymentCount: status.repaymentCount,
+  overpaidUgx: (status.overpaidUgx - settledUgx).clamp(0, status.overpaidUgx),
+);
 
 /// Entries that are neither corrections nor cancelled by one. These are the
 /// ones that count towards any total.

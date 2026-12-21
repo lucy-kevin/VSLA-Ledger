@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:uuid/uuid.dart';
 import 'package:vsla_ledger/core/clock.dart';
 import 'package:vsla_ledger/core/database/app_database.dart';
+import 'package:vsla_ledger/core/ledger/ledger_rule_broken.dart';
 import 'package:vsla_ledger/core/models/group.dart';
 import 'package:vsla_ledger/core/models/member.dart';
 import 'package:vsla_ledger/core/models/outbox_item.dart';
@@ -43,6 +44,8 @@ class GroupRepository {
     String name, {
     int monthlyChargePercent = 0,
     int? sharePriceUgx,
+    // Null means no limit on shares at one meeting.
+    int? maxSharesPerMeeting = defaultMaxSharesPerMeeting,
   }) async {
     if (monthlyChargePercent < 0 || monthlyChargePercent > 100) {
       throw ArgumentError.value(
@@ -54,6 +57,13 @@ class GroupRepository {
     if (sharePriceUgx != null && sharePriceUgx < 1) {
       throw ArgumentError.value(sharePriceUgx, 'sharePriceUgx', 'must be 1+');
     }
+    if (maxSharesPerMeeting != null && maxSharesPerMeeting < 1) {
+      throw ArgumentError.value(
+        maxSharesPerMeeting,
+        'maxSharesPerMeeting',
+        'must be 1+, or null for no limit',
+      );
+    }
     final now = _now();
     final group = Group(
       id: _newId(),
@@ -63,6 +73,7 @@ class GroupRepository {
       updatedAt: now,
       monthlyChargePercent: monthlyChargePercent,
       sharePriceUgx: sharePriceUgx,
+      maxSharesPerMeeting: maxSharesPerMeeting,
     );
 
     await _db.transaction(() async {

@@ -18,7 +18,7 @@ import 'package:vsla_ledger/core/models/ledger_entry.dart';
 Balance computeBalance(
   List<LedgerEntry> entries, {
   DateTime? today,
-  int? shareLimit = maxSharesPerMeeting,
+  int? shareLimit = defaultMaxSharesPerMeeting,
 }) {
   final counting = entriesThatCount(entries);
 
@@ -26,11 +26,22 @@ Balance computeBalance(
       .where((entry) => entry.type == type)
       .fold(0, (sum, entry) => sum + entry.amountUgx);
 
+  int settlements(SettlementOutcome outcome) => counting
+      .where(
+        (entry) =>
+            entry.type == EntryType.overpaymentSettled &&
+            entry.outcome == outcome,
+      )
+      .fold(0, (sum, entry) => sum + entry.amountUgx);
+
   final loans = loanStatuses(entries, today: today);
   final loanIds = {for (final status in loans) status.loan.id};
 
   return Balance(
-    savingsUgx: total(EntryType.contribution),
+    // An overpayment moved into savings counts as savings.
+    savingsUgx:
+        total(EntryType.contribution) +
+        settlements(SettlementOutcome.carryToSavings),
     sharesCount: counting
         .where((entry) => entry.type == EntryType.contribution)
         .fold(0, (sum, entry) => sum + (entry.shares ?? 0)),
@@ -49,6 +60,8 @@ Balance computeBalance(
         )
         .fold(0, (sum, entry) => sum + entry.amountUgx),
     overpaidUgx: loans.fold(0, (sum, s) => sum + s.overpaidUgx),
+    creditUgx: settlements(SettlementOutcome.keepAsCredit),
+    refundedUgx: settlements(SettlementOutcome.refund),
     sharesOverLimit: shareLimit == null
         ? 0
         : _sharesOverLimit(counting, shareLimit),

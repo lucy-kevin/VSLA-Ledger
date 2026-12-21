@@ -38,5 +38,11 @@ class Balance with _$Balance {
 
     /// Shares bought at one meeting above the group's limit, added up.
     @Default(0) int sharesOverLimit,
+
+    /// Overpayments the member keeps as credit (the treasurer chose this).
+    @Default(0) int creditUgx,
+
+    /// Overpayments given back to the member (recorded only, not paid here).
+    @Default(0) int refundedUgx,
   }) = _Balance;
 }

@@ -273,6 +273,7 @@ class _EntryFormState extends ConsumerState<_EntryForm> {
             ShareChooser(
               selected: _shares,
               sharePriceUgx: group!.sharePriceUgx!,
+              limit: group.maxSharesPerMeeting,
               onSelected: (count) => setState(() => _shares = count),
             )
           else

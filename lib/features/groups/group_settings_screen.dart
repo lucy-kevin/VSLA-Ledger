@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vsla_ledger/app/async_value_view.dart';
 import 'package:vsla_ledger/app/widgets.dart';
-import 'package:vsla_ledger/core/ledger/ledger_rule_broken.dart';
 import 'package:vsla_ledger/core/models/group.dart';
 import 'package:vsla_ledger/core/providers.dart';
 import 'package:vsla_ledger/l10n/app_localizations.dart';
@@ -68,8 +67,9 @@ class _Rules extends StatelessWidget {
           _RuleTile(
             icon: Icons.format_list_numbered,
             label: l10n.settingsShareLimitLabel,
-            // Fixed for every group until a per-group limit is added.
-            value: l10n.settingsShareLimitValue(maxSharesPerMeeting),
+            value: group.maxSharesPerMeeting == null
+                ? l10n.settingsNoLimit
+                : l10n.settingsShareLimitValue(group.maxSharesPerMeeting!),
           ),
         SectionHeader(l10n.settingsGroupSection),
         _RuleTile(

@@ -56,7 +56,12 @@ class LedgerRepository {
     if (!savesInShares && shares != null) {
       throw const LedgerRuleBroken(LedgerRule.groupHasNoShares);
     }
-    if (savesInShares && (shares! < 1 || shares > maxSharesPerMeeting)) {
+    // The group's own limit. Null means the group has no limit.
+    final limit = group?.maxSharesPerMeeting;
+    if (savesInShares && shares! < 1) {
+      throw const LedgerRuleBroken(LedgerRule.tooManyShares);
+    }
+    if (savesInShares && limit != null && shares! > limit) {
       throw const LedgerRuleBroken(LedgerRule.tooManyShares);
     }
     if (!savesInShares && amountUgx == null) {
@@ -75,6 +80,7 @@ class LedgerRepository {
               memberId,
               shares!,
               _meetingDay(meetingDate),
+              limit,
             )
           : null,
     );
@@ -149,6 +155,53 @@ class LedgerRepository {
     ),
   );
 
+  /// The treasurer settles money a member paid beyond what was owed on a
+  /// loan. [amountUgx] is how much is settled now, and [outcome] is what
+  /// happens to it. The app records the decision; it never pays anyone.
+  Future<LedgerEntry> settleOverpayment({
+    required String groupId,
+    required String memberId,
+    required String loanId,
+    required int amountUgx,
+    required SettlementOutcome outcome,
+    DateTime? meetingDate,
+  }) => _append(
+    groupId: groupId,
+    memberId: memberId,
+    type: EntryType.overpaymentSettled,
+    amountUgx: amountUgx,
+    loanId: loanId,
+    meetingDate: meetingDate,
+    outcome: outcome,
+    checkBeforeSaving: () => _checkOverpaymentCanBeSettled(
+      loanId,
+      memberId,
+      amountUgx,
+    ),
+  );
+
+  Future<void> _checkOverpaymentCanBeSettled(
+    String loanId,
+    String memberId,
+    int amountUgx,
+  ) async {
+    final loan = await _db.ledgerDao.getEntry(loanId);
+    if (loan == null) throw const LedgerRuleBroken(LedgerRule.entryNotFound);
+    if (loan.type != EntryType.loan || loan.memberId != memberId) {
+      throw const LedgerRuleBroken(LedgerRule.notALoanOfThisMember);
+    }
+    final status = await _statusOf(loan);
+    if (status == null) {
+      throw const LedgerRuleBroken(LedgerRule.loanIsCancelled);
+    }
+    if (status.overpaidUgx == 0) {
+      throw const LedgerRuleBroken(LedgerRule.nothingOverpaid);
+    }
+    if (amountUgx > status.overpaidUgx) {
+      throw const LedgerRuleBroken(LedgerRule.settleMoreThanOverpaid);
+    }
+  }
+
   /// Cancels a wrong entry by adding a correction that points at it.
   ///
   /// The wrong entry stays in the ledger. To fix a mistake, cancel the wrong
@@ -185,6 +238,7 @@ class LedgerRepository {
     DateTime? meetingDate,
     int? shares,
     int? monthlyChargePercent,
+    SettlementOutcome? outcome,
     Future<void> Function()? checkBeforeSaving,
   }) async {
     _checkAmount(amountUgx);
@@ -204,6 +258,7 @@ class LedgerRepository {
       meetingDate: meetingDay,
       shares: shares,
       monthlyChargePercent: monthlyChargePercent,
+      outcome: outcome,
     );
 
     // The checks run inside the transaction, so nothing can change between
@@ -239,19 +294,21 @@ class LedgerRepository {
     }
   }
 
-  /// A member buys at most [maxSharesPerMeeting] shares at one meeting.
+  /// A member buys at most the group's limit of shares at one meeting.
   Future<void> _checkSharesForMeeting(
     String memberId,
     int shares,
     DateTime meetingDay,
+    int? limit,
   ) async {
+    if (limit == null) return;
     final entries = await _db.ledgerDao.getEntriesForMember(memberId);
     final alreadyBought = entriesThatCount(entries)
         .where(
           (e) => e.type == EntryType.contribution && e.meetingDay == meetingDay,
         )
         .fold(0, (sum, e) => sum + (e.shares ?? 0));
-    if (alreadyBought + shares > maxSharesPerMeeting) {
+    if (alreadyBought + shares > limit) {
       throw const LedgerRuleBroken(LedgerRule.tooManyShares);
     }
   }

@@ -76,6 +76,7 @@ class _GroupBody extends ConsumerWidget {
           builder: (members) => Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: NeedsDecisionCard(
+              group: group,
               members: members,
               entries:
                   ref.watch(groupEntriesProvider(group.id)).valueOrNull ??

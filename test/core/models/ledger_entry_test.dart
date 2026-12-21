@@ -34,6 +34,7 @@ void main() {
       'meetingDate': null,
       'shares': null,
       'monthlyChargePercent': null,
+      'outcome': null,
     });
   });
 

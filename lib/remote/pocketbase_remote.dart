@@ -136,7 +136,12 @@ class PocketBaseRemote implements LedgerRemote {
 
   // PocketBase has no "empty" for a number: it sends 0. These two are
   // optional in the app, and 0 never means anything for them, so 0 is null.
-  static const _zeroMeansNone = {'sharePriceUgx', 'shares'};
+  // A share limit of 0 is how the server says "no limit".
+  static const _zeroMeansNone = {
+    'sharePriceUgx',
+    'shares',
+    'maxSharesPerMeeting',
+  };
 
   // PocketBase sends an empty string for an empty text field; the app uses
   // null.

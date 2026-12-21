@@ -140,7 +140,7 @@ void main() {
     }
 
     expect(
-      find.text('A member can buy 1 to 5 shares at one meeting.'),
+      find.text('That is more shares than this group allows at one meeting.'),
       findsOneWidget,
     );
     await app.stop(tester);

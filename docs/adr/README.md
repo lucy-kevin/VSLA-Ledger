@@ -10,6 +10,7 @@ that supersedes it and link back.
 | [0002](0002-vendors-behind-ledgerremote.md) | All backends behind `LedgerRemote` | Accepted |
 | [0003](0003-flutter-drift-riverpod.md) | Flutter + Drift + Riverpod as the local-first core | Accepted |
 | [0004](0004-loan-charge-computed-not-stored.md) | The loan service charge is worked out when shown, never stored | Accepted |
+| [0005](0005-record-what-was-paid-settle-by-people.md) | Record what was paid, flag conflicts, and let the treasurer settle them | Accepted |
 
 ## Template
 

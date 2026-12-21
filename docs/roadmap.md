@@ -27,7 +27,8 @@ These need someone who runs a VSLA to say what is right, before any code.
 
 - **Edit a member** (name, phone). Groups and members sync as insert-or-ignore today, so this
   needs last-write-wins on `updatedAt`. **good first issue** for the screen, the sync part is bigger.
-- **Edit group rules** (charge, share price), with the same sync work.
+- **Edit group rules** (charge, share price, share limit), with the same sync work.
+- **Credit used automatically** against a member's next repayment. Today the treasurer decides.
 - **Group report** for one meeting or one month (savings, loans out, charges, fines), shareable
   as text or PDF.
 - **Search and sort** members. **good first issue**

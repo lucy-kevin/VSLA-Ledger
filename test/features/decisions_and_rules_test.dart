@@ -129,4 +129,55 @@ void main() {
     expect(find.text('5 shares'), findsOneWidget);
     await app.stop(tester);
   });
+
+  testWidgets('the treasurer settles an overpayment from the list', (
+    tester,
+  ) async {
+    await seedGroup(tester);
+    await tester.runAsync(() async {
+      final group = (await app.db.groupDao.getAllGroups()).single;
+      final sarah =
+          (await app.db.memberDao.watchMembersOfGroup(group.id).first).single;
+      final ledger = LedgerRepository(db: app.db, deviceId: 'phone-a');
+      final loan = await ledger.issueLoan(
+        groupId: group.id,
+        memberId: sarah.id,
+        amountUgx: 100000,
+      );
+      await ledger.recordRepayment(
+        groupId: group.id,
+        memberId: sarah.id,
+        loanId: loan.id,
+        amountUgx: 100000,
+      );
+      await app.db.ledgerDao.insertEntry(
+        LedgerEntry(
+          id: 'from-phone-b',
+          groupId: group.id,
+          memberId: sarah.id,
+          type: EntryType.repayment,
+          amountUgx: 20000,
+          createdAt: DateTime.now(),
+          deviceId: 'phone-b',
+          loanId: loan.id,
+        ),
+      );
+    });
+    await app.start(tester);
+    await tapText(tester, 'Tukolere Wamu');
+
+    await tapText(tester, 'Decide');
+    await tapText(tester, 'Give it back');
+    expect(
+      find.text(
+        'This only records that the money was given back. '
+        'The app does not pay anyone.',
+      ),
+      findsOneWidget,
+    );
+    await tapText(tester, 'Record decision');
+
+    expect(find.text('Nothing needs a decision.'), findsOneWidget);
+    await app.stop(tester);
+  });
 }
